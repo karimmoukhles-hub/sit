@@ -1,10 +1,8 @@
 <?php
-// 1. Force error reporting to catch any internal issues
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Custom error handler to catch fatal errors before HTTP 500 triggers
 register_shutdown_function(function () {
     $error = error_get_last();
     if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
@@ -17,7 +15,6 @@ register_shutdown_function(function () {
     }
 });
 
-// 2. Set up the base directory path
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
 $base = realpath(__DIR__ . '/web');
 
@@ -26,30 +23,31 @@ if ($base === false || !is_dir($base)) {
     exit('Server configuration error.');
 }
 
-// 3. Clean the requested URI
 $cleanUri = trim($uri, '/');
 
-// Route the default landing page
+// 1. الصفحة الرئيسية
 if ($cleanUri === '' || $cleanUri === 'index.php') {
     chdir($base);
     require $base . '/index.php';
     exit;
 }
 
-// Route directly to the auth directory if requested
-if ($cleanUri === 'auth') {
+// 2. مجلد auth الرئيسي
+if ($cleanUri === 'auth' || $cleanUri === 'auth/') {
     chdir($base . '/auth');
     require $base . '/auth/index.php';
     exit;
 }
 
-// 4. Resolve requested files and static assets safely
+// 3. استخراج اسم الملف النظيف بدون تكرار مجلد auth
+$strippedAuth = preg_replace('#^auth/#', '', $cleanUri);
 $filename = basename($cleanUri);
+
 $candidates = [
     $base . '/' . $cleanUri,
     $base . '/' . $cleanUri . '.php',
-    $base . '/auth/' . $cleanUri,
-    $base . '/auth/' . $cleanUri . '.php',
+    $base . '/auth/' . $strippedAuth,
+    $base . '/auth/' . $strippedAuth . '.php',
     $base . '/auth/res/' . $filename,
     $base . '/res/' . $filename,
 ];
@@ -66,6 +64,7 @@ $mimes = [
     'woff'  => 'font/woff',
     'woff2' => 'font/woff2',
     'ttf'   => 'font/ttf',
+    'json'  => 'application/json',
 ];
 
 foreach ($candidates as $target) {
@@ -82,7 +81,6 @@ foreach ($candidates as $target) {
         }
 
         if ($ext === 'php') {
-            // Change working directory to the exact folder of the target PHP file
             chdir(dirname($realTarget));
             require $realTarget;
             exit;
@@ -90,6 +88,5 @@ foreach ($candidates as $target) {
     }
 }
 
-// 5. Handle 404 Not Found
 http_response_code(404);
 exit('404 Not Found: ' . htmlspecialchars($cleanUri));
