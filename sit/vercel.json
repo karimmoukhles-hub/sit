@@ -1,6 +1,6 @@
 {
-"version". 2,
-"builds". [
+"version": 2,
+"builds": [
 {
 "src": "sit/api/index.php",
 "use": "vercel-php@0.7.2",
