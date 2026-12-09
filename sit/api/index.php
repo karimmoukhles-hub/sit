@@ -3,6 +3,7 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
+// 1. Set up the base directory path
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
 $base = realpath(__DIR__ . '/web');
 
@@ -13,22 +14,30 @@ if ($base === false || !is_dir($base)) {
 
 chdir($base);
 
-$cleanUri = preg_replace('#^/web/?#', '', ltrim($uri, '/'));
+// 2. Clean the requested URI
+$cleanUri = trim($uri, '/');
 
-// توجيه الصفحة الرئيسية إلى web/index.php
-if ($cleanUri === ''  $cleanUri === 'web'  $cleanUri === 'index.php') {
+// Route the default landing page
+if ($cleanUri === '' || $cleanUri === 'index.php') {
     require $base . '/index.php';
     exit;
 }
 
+// Route directly to the auth directory if requested
+if ($cleanUri === 'auth') {
+    require $base . '/auth/index.php';
+    exit;
+}
+
+// 3. Resolve requested files and static assets safely
 $filename = basename($cleanUri);
 $candidates = [
     $base . '/' . $cleanUri,
     $base . '/' . $cleanUri . '.php',
     $base . '/auth/' . $cleanUri,
     $base . '/auth/' . $cleanUri . '.php',
+    $base . '/auth/res/' . $filename,
     $base . '/res/' . $filename,
-    $base . '/res/cdn/' . $filename,
 ];
 
 $mimes = [
@@ -65,5 +74,6 @@ foreach ($candidates as $target) {
     }
 }
 
+// 4. Handle 404 Not Found
 http_response_code(404);
-exit('404 Not Found');
+exit('404 Not Found: ' . htmlspecialchars($cleanUri));
