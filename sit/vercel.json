@@ -2,31 +2,31 @@
 "version": 2,
 "builds": [
 {
-"src": "api/index.php",
+"src": "sit/api/index.php",
 "use": "vercel-php@0.7.2",
 "config": {
 "includeFiles": [
-"api/web/"
+"sit/api/web/"
 ]
 }
 },
 {
-"src": "api/web/res/",
+"src": "sit/api/web/res/",
 "use": "@vercel/static"
 }
 ],
 "routes": [
 {
 "src": "/(.)/res/(.)",
-"dest": "/api/web/res/$2"
+"dest": "/sit/api/web/res/$2"
 },
 {
 "src": "/res/(.)",
-"dest": "/api/web/res/$1"
+"dest": "/sit/api/web/res/$1"
 },
 {
 "src": "/(.)",
-"dest": "/api/index.php"
+"dest": "/sit/api/index.php"
 }
 ]
 }
