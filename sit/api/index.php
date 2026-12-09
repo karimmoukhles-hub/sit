@@ -1,8 +1,8 @@
 <?php
-ini_set('display_errors', 0);
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// 1. Set up the base directory path
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '';
 $base = realpath(__DIR__ . '/web');
 
@@ -13,19 +13,20 @@ if ($base === false || !is_dir($base)) {
 
 chdir($base);
 
-// 2. Clean the URI and route the default landing page
 $cleanUri = preg_replace('#^/web/?#', '', ltrim($uri, '/'));
 
-if ($cleanUri === '' || $cleanUri === 'web') {
-    require $base . '/signin.php';
+// توجيه الصفحة الرئيسية إلى web/index.php
+if ($cleanUri === ''  $cleanUri === 'web'  $cleanUri === 'index.php') {
+    require $base . '/index.php';
     exit;
 }
 
-// 3. Safely resolve and serve requested files and assets
 $filename = basename($cleanUri);
 $candidates = [
     $base . '/' . $cleanUri,
     $base . '/' . $cleanUri . '.php',
+    $base . '/auth/' . $cleanUri,
+    $base . '/auth/' . $cleanUri . '.php',
     $base . '/res/' . $filename,
     $base . '/res/cdn/' . $filename,
 ];
