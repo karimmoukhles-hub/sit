@@ -70,7 +70,7 @@ $mimes = [
 foreach ($candidates as $target) {
     $realTarget = realpath($target);
 
-    if ($realTarget !== false && is_file($realTarget) && str_starts_with($realTarget, $base . DIRECTORY_SEPARATOR)) {
+    if ($realTarget !== false && is_file($realTarget) && strpos($realTarget, $base . DIRECTORY_SEPARATOR) === 0) {
         $ext = strtolower(pathinfo($realTarget, PATHINFO_EXTENSION));
 
         if (isset($mimes[$ext])) {
