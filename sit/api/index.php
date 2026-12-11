@@ -25,21 +25,21 @@ if ($base === false || !is_dir($base)) {
 
 $cleanUri = trim($uri, '/');
 
-// 1. الصفحة الرئيسية
+// 1. Home page
 if ($cleanUri === '' || $cleanUri === 'index.php') {
     chdir($base);
     require $base . '/index.php';
     exit;
 }
 
-// 2. مجلد auth الرئيسي
+// 2. Main auth directory
 if ($cleanUri === 'auth' || $cleanUri === 'auth/') {
     chdir($base . '/auth');
     require $base . '/auth/index.php';
     exit;
 }
 
-// 3. استخراج اسم الملف النظيف بدون تكرار مجلد auth
+// 3. Extract clean filename without duplicating the auth folder
 $strippedAuth = preg_replace('#^auth/#', '', $cleanUri);
 $filename = basename($cleanUri);
 
