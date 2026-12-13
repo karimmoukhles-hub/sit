@@ -1,6 +1,6 @@
 {
 "functions": {
-"api/**/.php": {
+"api/index.php": {
 "runtime": "vercel-php@0.7.1"
 }
 },
@@ -10,12 +10,8 @@
 "dest": "/api/web/res/$1"
 },
 {
-"src": "/(.+)",
-"dest": "/api/web/$1"
-},
-{
-"src": "/",
-"dest": "/api/web/index.php"
+"src": "/(.)",
+"dest": "/api/index.php"
 }
 ]
 }
