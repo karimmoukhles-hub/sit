@@ -1,21 +1,17 @@
 {
 "functions": {
-"api/index.php": {
+"api/.php": {
 "runtime": "vercel-php@0.7.1"
 }
 },
-"routes": [
+"rewrites": [
 {
-"src": "/res/(.)",
-"dest": "/api/web/res/$1"
+"source": "/res/(.)",
+"destination": "/api/web/res/$1"
 },
 {
-"src": "/(.+\.[a-zA-Z0-9]+)$",
-"dest": "/api/web/$1"
-},
-{
-"src": "/(.)",
-"dest": "/api/index.php"
+"source": "/(.*)",
+"destination": "/api/$1"
 }
 ]
 }
